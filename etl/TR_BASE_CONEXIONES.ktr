@@ -430,13 +430,13 @@
     <created_date>2026/11/26 16:53:01.888</created_date>
     <modified_user>-</modified_user>
     <modified_date>2026/11/26 16:53:01.888</modified_date>
-    <key_for_session_key>H4sIAAAAAAAAAAMAAAAAAAAAAAA=</key_for_session_key>
+    <key_for_session_key>H4sIAAAAAAAA/wMAAAAAAAAAAAA=</key_for_session_key>
     <is_key_private>N</is_key_private>
   </info>
   <notepads>
   </notepads>
   <connection>
-    <name>PG_DW</name>
+    <name>PG_DWH</name>
     <server>${DW_HOST}</server>
     <type>POSTGRESQL</type>
     <access>Native</access>
@@ -471,6 +471,10 @@
       <attribute>
         <code>QUOTE_ALL_FIELDS</code>
         <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>SQL_CONNECT</code>
+        <attribute>SET search_path TO dwh, "STAGING";</attribute>
       </attribute>
       <attribute>
         <code>SUPPORTS_BOOLEAN_DATA_TYPE</code>
@@ -524,6 +528,10 @@
         <attribute>N</attribute>
       </attribute>
       <attribute>
+        <code>SQL_CONNECT</code>
+        <attribute>SET search_path TO "OLTP";</attribute>
+      </attribute>
+      <attribute>
         <code>SUPPORTS_BOOLEAN_DATA_TYPE</code>
         <attribute>Y</attribute>
       </attribute>
@@ -540,7 +548,7 @@
   <order>
   </order>
   <step>
-    <name>Test_DW</name>
+    <name>Test_DWH</name>
     <type>TableInput</type>
     <description/>
     <distribute>Y</distribute>
@@ -550,7 +558,7 @@
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <connection>PG_DW</connection>
+    <connection>PG_DWH</connection>
     <sql>SELECT 1 AS ok_dwh;</sql>
     <limit>0</limit>
     <lookup/>
@@ -565,7 +573,7 @@
         <name>ok_dwh</name>
         <length>9</length>
         <precision>0</precision>
-        <origin>Table input</origin>
+        <origin>Test_DWH</origin>
         <comments>ok_dwh</comments>
         <conversion_Mask>####0;-####0</conversion_Mask>
         <decimal_symbol>,</decimal_symbol>
@@ -578,7 +586,7 @@
         <sort_descending>N</sort_descending>
         <output_padding>N</output_padding>
         <date_format_lenient>N</date_format_lenient>
-        <date_format_locale>en_US</date_format_locale>
+        <date_format_locale>es_VE</date_format_locale>
         <date_format_timezone>America/Caracas</date_format_timezone>
         <lenient_string_to_number>N</lenient_string_to_number>
       </value-meta>

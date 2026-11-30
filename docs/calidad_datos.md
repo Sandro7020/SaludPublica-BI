@@ -37,13 +37,13 @@ Las tablas transaccionales (ingresos, ocupaciones, servicios, facturación y efe
 | 14 | `POLIZAS_DE_SEGUROS.csv` | 13 pólizas `SECUNDARIA` eran la única del paciente | Se promovieron a `PRINCIPAL` | 0 pacientes con secundaria sin principal |
 | 15 | `POLIZAS_DE_SEGUROS.csv` | Sin fechas ni días de cobertura | Se definieron `F_DESDE`, `F_HASTA` y `DIAS_COBERTURA` | 0 pólizas fuera del período de servicios |
 | 16 | `POLIZAS_DE_SEGUROS.csv` | Una sola póliza por paciente; sin pólizas para 20364227–20364240 | Se agregaron 8 secundarias y 8 principales; 6 pacientes quedaron sin póliza (autopago) | 34 pacientes con póliza, 0 con más de una principal |
-| 17 | `HISTORIAS_MEDICAS.csv` | Campos clínicos vacíos desde 20364215 | Se conservan como `NULL` en la dimensión de historia médica | Carga tolerante a nulos |
+| 17 | `HISTORIAS_MEDICAS.csv` | 4 campos clínicos vacíos (`OSTEOPOROSIS`, `DIABETES`, `PROB. RESPIRATORIOS`, `FECHA`) desde `20364215` a `20364226` | **Pendiente de confirmación docente.** El archivo se conserva intacto (respaldo en `oltp/datos_prueba/raw/`) y las columnas destino en `dwh` se mantienen `NULLABLE` | Carga tolerante a nulos |
 | 18 | `HISTORIAS_MEDICAS.csv` | La edad usa 2014 como año de referencia | Se usó solo cédula, edad y tipo de sangre para `PAC`; el resto queda en la dimensión | Fechas de nacimiento coherentes con la edad |
 | 19 | `HISTORIAS_MEDICAS.csv` | Pesos y tensiones repetitivos | Se documentan como limitación; no se usan para reglas del OLTP | N/A |
 | 20 | `EPIDEMIOLOGIA.txt` | Sin fecha ni período | Se carga en la tabla aislada `dim_registro_epidemiologico` | N/A (no interviene en hechos) |
 | 21 | `EPIDEMIOLOGIA.txt` | Solo 7 estados | Se documenta como limitación de la fuente | N/A |
-| 22 | `EPIDEMIOLOGIA.txt` | Errores `FIEMBRE_AMARILLA`, `Chingunkunya`, `sucre` | Se normalizan a `FIEBRE_AMARILLA`, `CHIKUNGUNYA`, `SUCRE` | N/A |
-| 23 | `EPIDEMIOLOGIA.txt` | Separadores y encabezado inconsistentes | Se parsea por columnas y se normaliza el encabezado | N/A |
+| 22 | `EPIDEMIOLOGIA.txt` | Errores `FIEMBRE_AMARILLA`, `Chingunkunya`, `sucre`, `Asma` | Sanitizado a `FIEBRE AMARILLA`, `CHIKUNGUNYA`, `SUCRE`, `ASMA` (respaldo original en `oltp/datos_prueba/raw/`) | Validado por script automático |
+| 23 | `EPIDEMIOLOGIA.txt` | Separadores mixtos (`\t` y espacio), puntos de miles en `CANT_HAB` y falta de `NUM_REGISTROE` | Sanitizado en UTF-8 sin BOM con separador `;`, `CANT_HAB` entero y `NUM_REGISTROE` correlativo `1..7` | Validado por script automático |
 
 ## 3. Detalle por fuente
 
@@ -80,26 +80,26 @@ El esquema de partida cumplía el mínimo de pacientes, médicos, áreas, person
 6. Se definieron `F_DESDE`, `F_HASTA` y `DIAS_COBERTURA`. `DIAS_COBERTURA` es 0 cuando la póliza no cubre hospitalización y toma valores 3, 5, 10, 15 o 30 cuando sí la cubre.
 7. Los 6 pacientes sin póliza (20364227, 20364231, 20364234, 20364238, 20364239 y 20364240) se facturan como autopago.
 
-**Resultado:** 42 pólizas (34 principales y 8 secundarias), 34 pacientes con póliza y 6 sin póliza.
+**Resultado:** 42 pólizas en `"OLTP".POLIZA` (34 principales y 8 secundarias), 34 pacientes con póliza y 6 sin póliza. El archivo `oltp/datos_prueba/POLIZAS_DE_SEGUROS.csv` fue sanitizado (UTF-8 sin BOM, separador `;`, sin filas vacías, booleanos `true`/`false`, `NI` → `false`, `COBERTURA` sin puntos de miles y 13 pólizas promovidas a `PRINCIPAL` alineadas con `03_polizas.sql`), conservando el original intacto en `oltp/datos_prueba/raw/POLIZAS_DE_SEGUROS.csv`. **`"OLTP".POLIZA` (JOIN `"OLTP".ASEGURADORA`) es la fuente maestra (SoR) de `dwh.dim_poliza`**, ya que contiene las 42 pólizas referenciadas por `FACTURA` y `OCUPA`.
 
 ### 3.3 `HISTORIAS_MEDICAS.csv`
 
-- 26 registros, uno por cédula (20364201–20364226).
+- 26 registros, uno por cédula (`20364201`–`20364226`).
 - La columna `EDAD` se calculó tomando 2014 como año de referencia, no la fecha de atención.
-- Los campos `PESO ACTUAL`, `PESO IDEAL`, `TENSION`, `FUMADOR`, `HIPERTENSO`, `ARTRITIS`, `OSTEOPOROSIS`, `DIABETES`, `PROB. RESPIRATORIOS` y `FECHA` están vacíos desde la cédula 20364215.
+- En las cédulas `20364215`–`20364226` (12 registros), únicamente los últimos **4 campos** están vacíos: `OSTEOPOROSIS`, `DIABETES`, `PROB. RESPIRATORIOS` y `FECHA`. Los demás campos (`PESO ACTUAL`, `PESO IDEAL`, `TENSION`, `TIPO_SANGRE`, `FUMADOR`, `HIPERTENSO` y `ARTRITIS`) sí están poblados.
 - Los pesos son una secuencia artificial (123–148) y las tensiones se repiten entre un conjunto reducido de patrones.
 
-**Tratamiento aplicado:** para `OLTP.PAC` se usaron cédula, edad y tipo de sangre. Las fechas de nacimiento se recalcularon para que la edad sea coherente con el período de servicios y con los perfiles pediátricos, de maternidad y de oncología. Los campos clínicos quedan disponibles para `dwh.dim_historia_medica`; los vacíos se cargan como `NULL`.
+**Tratamiento aplicado:** para `OLTP.PAC` se usaron cédula, edad y tipo de sangre. Las fechas de nacimiento se recalcularon para que la edad sea coherente con el período de servicios y con los perfiles pediátricos, de maternidad y de oncología. **Estado de sanitización pendiente:** el tratamiento definitivo de los 4 campos faltantes (`20364215`–`20364226`) queda **pendiente de confirmación docente**, por lo que `oltp/datos_prueba/HISTORIAS_MEDICAS.csv` se conserva intacto (con copia de respaldo en `oltp/datos_prueba/raw/HISTORIAS_MEDICAS.csv`) y las columnas clínicas en `dwh.dim_historia_medica` y `dwh.dim_paciente` permanecen `NULLABLE`.
 
 ### 3.4 `EPIDEMIOLOGIA.txt`
 
 - El archivo no tiene fecha ni período; solo una foto de casos.
 - Contiene solo 7 estados (Amazonas, Anzoátegui, Apure, Sucre, Vargas, Yaracuy y Zulia).
-- Errores de escritura: `FIEMBRE_AMARILLA`, `Chingunkunya` (dos veces) y `sucre` en minúsculas.
-- `Asma` y `EBOLA` conviven con distinto uso de mayúsculas.
-- El encabezado mezcla tabulaciones y espacios; `CANT_HAB` usa punto de miles.
+- Errores de escritura en el archivo original: `FIEMBRE_AMARILLA`, `Chingunkunya` (dos veces) y `sucre` en minúsculas.
+- `Asma` y `EBOLA` convivían con distinto uso de mayúsculas.
+- El encabezado original mezclaba tabulaciones y espacios; `CANT_HAB` usaba punto de miles y no incluía `NUM_REGISTROE`.
 
-**Tratamiento aplicado:** se normalizan los nombres de estado y enfermedad (`FIEBRE_AMARILLA`, `CHIKUNGUNYA`, `SUCRE`), se convierte `CANT_HAB` a número y se carga en `dwh.dim_registro_epidemiologico`, que es una tabla aislada y no participa de las consultas de hechos. La ausencia de fecha se documenta como limitación: no se puede asociar a un período de análisis.
+**Tratamiento aplicado:** se respaldó el original intacto en `oltp/datos_prueba/raw/EPIDEMIOLOGIA.txt` y se sanitizó `oltp/datos_prueba/EPIDEMIOLOGIA.txt` en UTF-8 sin BOM con separador `;`, agregando `NUM_REGISTROE` (`1..7`), normalizando `ESTADO` en MAYÚSCULAS conformado con `"OLTP".ESTADO`, corrigiendo `ENFERMEDAD` (`EBOLA`, `FIEBRE AMARILLA`, `CHIKUNGUNYA`, `ASMA`), convirtiendo `CANT_HAB` a entero sin puntos de miles y conservando `SIT_ACTUAL` en MAYÚSCULAS. Se carga en `dwh.dim_registro_epidemiologico`, que es una tabla aislada y no participa de las consultas de hechos. La ausencia de fecha se documenta como limitación: no se puede asociar a un período de análisis.
 
 ## 4. Decisiones de limpieza globales
 
@@ -123,8 +123,8 @@ Estas limitaciones no impiden cumplir el mínimo ni poblar el modelo dimensional
 2. **Epidemiología sin período.** `dim_registro_epidemiologico` queda aislada y sin vínculo temporal con los hechos.
 3. **Cobertura por servicio.** No se modela un tope anual acumulado; si se necesitara, habría que consumir la cobertura a lo largo del período.
 4. **Fechas de póliza inferidas.** El CSV no las trae; se definieron para que las pólizas estén vigentes durante el período.
-5. **`dim_personal_sanit`.** El OLTP no guarda sexo ni estado civil del personal sanitario; esas columnas quedarán `NULL` en el ETL.
-6. **`dim_paciente`.** Las condiciones `hipertenso`, `artritis`, `osteoporosis` y `diabetes` provienen de `HISTORIAS_MEDICAS.csv`, no del OLTP.
+5. **`dim_personal_sanit`.** El OLTP no guarda sexo, estado civil ni nacionalidad del personal sanitario; esas columnas quedarán `NULL` en el ETL.
+6. **`dim_paciente` y `dim_historia_medica`.** Las condiciones `hipertenso`, `artritis`, `osteoporosis` y `diabetes` (además de los atributos de historia médica) provienen de `HISTORIAS_MEDICAS.csv`, no del OLTP. El tratamiento de los 4 campos faltantes (`OSTEOPOROSIS`, `DIABETES`, `PROB. RESPIRATORIOS`, `FECHA`) en `20364215`–`20364226` permanece pendiente de confirmación docente; mientras tanto las columnas destino en el DWH son `NULLABLE`.
 7. **Equipos de intervención.** Cada práctica tiene un médico y un miembro del personal sanitario; el DWH solo soporta un personal secundario.
 8. **Vencimientos posteriores al corte.** Las facturas pendientes pueden vencer hasta 30 días después del `2026-10-31` (`2026-11-28` como máximo), por lo que `dim_tiempo` debe cubrir ese rango.
 9. **Pagos parciales.** `MONTO_PAGADO` puede ser menor que `MONTO_TOTAL`; nunca lo supera. Las facturas pendientes y vencidas no tienen fecha ni monto de pago.
