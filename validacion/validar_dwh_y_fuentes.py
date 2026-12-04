@@ -452,56 +452,62 @@ def main() -> int:
         rp = RAW_DIR / raw_name
         v.check(rp.exists() and rp.stat().st_size > 0, f"Falta respaldo intacto en {rp}")
 
-    # C.1 HISTORIAS_MEDICAS.csv (en pausa: intacto vs raw/)
+    # C.1 HISTORIAS_MEDICAS.csv (sanitizado)
     hm_path = DATA_DIR / "HISTORIAS_MEDICAS.csv"
-    hm_raw = (RAW_DIR / "HISTORIAS_MEDICAS.csv").read_bytes()
-    hm_cur = hm_path.read_bytes()
-    v.check(
-        hm_cur == hm_raw,
-        "HISTORIAS_MEDICAS.csv fue modificado pero debia permanecer intacto hasta confirmacion docente",
-    )
-    hm_rows_raw = list(csv.DictReader(hm_cur.decode("utf-8").splitlines(), delimiter=";"))
-    v.check(len(hm_rows_raw) == 26, f"HISTORIAS_MEDICAS.csv: esperadas 26 filas, halladas {len(hm_rows_raw)}")
+    hm_bytes = hm_path.read_bytes()
+    v.check(not hm_bytes.startswith(b"\xef\xbb\xbf"), "HISTORIAS_MEDICAS.csv no debe tener BOM UTF-8")
+    hm_lines = hm_bytes.decode("utf-8").splitlines()
+    v.check(len(hm_lines) == 27, f"HISTORIAS_MEDICAS.csv: esperadas 27 lineas (1+26), halladas {len(hm_lines)}")
+    expected_hm_hdr = [
+        "NRO_HISTORIA", "CEDULA", "EDAD", "PESO_ACTUAL", "PESO_IDEAL",
+        "TENSION", "TIPO_SANGRE", "FUMADOR", "HIPERTENSO", "ARTRITIS",
+        "OSTEOPOROSIS", "DIABETES", "PROB_RESPIRATORIO", "FECHA",
+    ]
+    hm_reader = list(csv.reader(hm_lines, delimiter=";"))
+    v.check(hm_reader[0] == expected_hm_hdr, f"HISTORIAS_MEDICAS.csv encabezado inesperado: {hm_reader[0]}")
 
     hm_dates: list[str] = []
     hm_by_ci: dict[str, dict[str, object]] = {}
-    for idx, r in enumerate(hm_rows_raw, 1):
-        ci = r["CEDULA"].strip()
-        f_raw = r["FECHA"].strip()
+    bool_req_hm = ("FUMADOR", "HIPERTENSO", "ARTRITIS")
+    bool_opt_hm = ("OSTEOPOROSIS", "DIABETES", "PROB_RESPIRATORIO")
+    prev_ci = 0
+    for idx, fields in enumerate(hm_reader[1:], 1):
+        v.check(len(fields) == 14, f"HISTORIAS_MEDICAS.csv linea {idx + 1}: esperadas 14 cols, halladas {len(fields)}")
+        for f in fields:
+            v.check(f == f.strip(), f"HISTORIAS_MEDICAS.csv linea {idx + 1}: espacios sobrantes en {f!r}")
+        r = dict(zip(expected_hm_hdr, fields))
+        v.check(r["NRO_HISTORIA"] == str(idx), f"HISTORIAS_MEDICAS.csv linea {idx + 1}: NRO_HISTORIA={r['NRO_HISTORIA']!r}")
+        ci = r["CEDULA"]
+        v.check(ci.isdigit() and int(ci) > prev_ci, f"HISTORIAS_MEDICAS.csv linea {idx + 1}: CEDULA fuera de orden ({ci!r})")
+        if ci.isdigit():
+            prev_ci = int(ci)
+        for bc in bool_req_hm:
+            v.check(r[bc] in ("true", "false"), f"HISTORIAS_MEDICAS.csv linea {idx + 1} {bc}: esperado true/false, hallado {r[bc]!r}")
+        for bc in bool_opt_hm:
+            v.check(r[bc] in ("true", "false", ""), f"HISTORIAS_MEDICAS.csv linea {idx + 1} {bc}: valor invalido ({r[bc]!r})")
+
         f_iso = None
-        if f_raw:
-            d_obj = dt.datetime.strptime(f_raw, "%d/%m/%Y").date()
-            f_iso = d_obj.isoformat()
+        if r["FECHA"] != "":
+            v.check(re.match(r"^\d{4}-\d{2}-\d{2}$", r["FECHA"]) is not None, f"HISTORIAS_MEDICAS.csv linea {idx + 1}: FECHA no ISO ({r['FECHA']!r})")
+            dt.date.fromisoformat(r["FECHA"])
+            f_iso = r["FECHA"]
             hm_dates.append(f_iso)
 
-        def parse_si_no(val: str) -> str | None:
-            s = val.strip().upper()
-            if s == "":
-                return None
-            if s == "SI":
-                return "true"
-            if s == "NO":
-                return "false"
-            return s
-
         hm_by_ci[ci] = {
-            "nro_historia": str(idx),
+            "nro_historia": r["NRO_HISTORIA"],
             "cedula": ci,
-            "edad": r["EDAD"].strip() or None,
-            "peso_actual": r["PESO ACTUAL"].strip() or None,
-            "peso_ideal": r["PESO IDEAL"].strip() or None,
-            "tension": r["TENSION"].strip() or None,
-            "fumador": parse_si_no(r["FUMADOR"]),
-            "hipertenso": parse_si_no(r["HIPERTENSO"]),
-            "artritis": parse_si_no(r["ARTRITIS"]),
-            "osteoporosis": parse_si_no(r["OSTEOPOROSIS"]),
-            "diabetes": parse_si_no(r["DIABETES"]),
-            "prob_respiratorio": parse_si_no(r["PROB. RESPIRATORIOS"]),
+            "edad": r["EDAD"] or None,
+            "peso_actual": r["PESO_ACTUAL"] or None,
+            "peso_ideal": r["PESO_IDEAL"] or None,
+            "tension": r["TENSION"] or None,
+            "fumador": r["FUMADOR"] or None,
+            "hipertenso": r["HIPERTENSO"] or None,
+            "artritis": r["ARTRITIS"] or None,
+            "osteoporosis": r["OSTEOPOROSIS"] or None,
+            "diabetes": r["DIABETES"] or None,
+            "prob_respiratorio": r["PROB_RESPIRATORIO"] or None,
             "fecha_historia": f_iso,
         }
-    v.warn(
-        "HISTORIAS_MEDICAS.csv se mantiene intacto (pausa pendiente de confirmacion docente sobre 4 campos vacios en 20364215-20364226)."
-    )
 
     # C.2 POLIZAS_DE_SEGUROS.csv (sanitizado)
     pol_path = DATA_DIR / "POLIZAS_DE_SEGUROS.csv"
@@ -1002,7 +1008,7 @@ def main() -> int:
     print(f"Fuentes planas sanitizadas   :")
     print(f"  - POLIZAS_DE_SEGUROS.csv   : 26 filas limpias, 0 vacias, 100% alineadas con OLTP.POLIZA (1..26)")
     print(f"  - EPIDEMIOLOGIA.txt        : 7 filas limpias, separador ';', 7/7 estados conformados con OLTP.ESTADO")
-    print(f"  - HISTORIAS_MEDICAS.csv    : intacto (26 filas; 4 campos vacios en 20364215-20364226 pendientes)")
+    print(f"  - HISTORIAS_MEDICAS.csv    : 26 filas limpias, NRO_HISTORIA 1..26, UTF-8 sin BOM, 4 campos NULL en 20364215-20364226")
     print(f"Rango exacto para dim_tiempo :")
     print(f"  - Solo OLTP (hechos/venc.) : {min_oltp_date} .. {max_oltp_date}")
     print(f"  - Con HISTORIAS_MEDICAS    : {min_all_date} .. {max_all_date}")
