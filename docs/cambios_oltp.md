@@ -2,7 +2,7 @@
 
 > **Estado:** Fases 1 a 8 implementadas: DDL extendido, catálogos, maestros, pólizas, ingresos/ocupaciones, servicios, facturación y efectos secundarios cargados y validados sobre PostgreSQL 18, con validación integral y documentación de calidad.
 >
-> **Plan asociado:** [Plan de generación de datos](plan_generacion_datos.md) · [Calidad de datos](calidad_datos.md)
+> **Plan asociado:** [Calidad de datos](calidad_datos.md)
 
 ## 0. Estado de implementación
 

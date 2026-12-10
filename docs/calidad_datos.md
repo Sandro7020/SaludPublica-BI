@@ -1,6 +1,6 @@
 # Calidad de datos
 
-> **Documento relacionado:** [Plan de generación de datos](plan_generacion_datos.md) · [Cambios al OLTP](cambios_oltp.md)
+> **Documento relacionado:** [Cambios al OLTP](cambios_oltp.md)
 >
 > **Estado:** cerrado en la Fase 8 (2026-11-21). El script [`validacion/validar_minimos.sql`](../validacion/validar_minimos.sql) verifica sobre la base cargada todas las condiciones que se describen aquí.
 
