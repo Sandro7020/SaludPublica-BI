@@ -11,108 +11,6 @@
   <modified_date>2026/12/05 15:29:20.791</modified_date>
   <parameters>
     </parameters>
-  <connection>
-    <name>PG_DW</name>
-    <server>${DW_HOST}</server>
-    <type>POSTGRESQL</type>
-    <access>Native</access>
-    <database>${DW_DB}</database>
-    <port>${DW_PORT}</port>
-    <username>${DW_USER}</username>
-    <password>${DW_PASS}</password>
-    <servername/>
-    <data_tablespace/>
-    <index_tablespace/>
-    <attributes>
-      <attribute>
-        <code>FORCE_IDENTIFIERS_TO_LOWERCASE</code>
-        <attribute>N</attribute>
-      </attribute>
-      <attribute>
-        <code>FORCE_IDENTIFIERS_TO_UPPERCASE</code>
-        <attribute>N</attribute>
-      </attribute>
-      <attribute>
-        <code>IS_CLUSTERED</code>
-        <attribute>N</attribute>
-      </attribute>
-      <attribute>
-        <code>PORT_NUMBER</code>
-        <attribute>${DW_PORT}</attribute>
-      </attribute>
-      <attribute>
-        <code>PRESERVE_RESERVED_WORD_CASE</code>
-        <attribute>Y</attribute>
-      </attribute>
-      <attribute>
-        <code>QUOTE_ALL_FIELDS</code>
-        <attribute>N</attribute>
-      </attribute>
-      <attribute>
-        <code>SUPPORTS_BOOLEAN_DATA_TYPE</code>
-        <attribute>Y</attribute>
-      </attribute>
-      <attribute>
-        <code>SUPPORTS_TIMESTAMP_DATA_TYPE</code>
-        <attribute>Y</attribute>
-      </attribute>
-      <attribute>
-        <code>USE_POOLING</code>
-        <attribute>N</attribute>
-      </attribute>
-    </attributes>
-  </connection>
-  <connection>
-    <name>PG_OLTP</name>
-    <server>${OLTP_HOST}</server>
-    <type>POSTGRESQL</type>
-    <access>Native</access>
-    <database>${OLTP_DB}</database>
-    <port>${OLTP_PORT}</port>
-    <username>${OLTP_USER}</username>
-    <password>${OLTP_PASS}</password>
-    <servername/>
-    <data_tablespace/>
-    <index_tablespace/>
-    <attributes>
-      <attribute>
-        <code>FORCE_IDENTIFIERS_TO_LOWERCASE</code>
-        <attribute>N</attribute>
-      </attribute>
-      <attribute>
-        <code>FORCE_IDENTIFIERS_TO_UPPERCASE</code>
-        <attribute>N</attribute>
-      </attribute>
-      <attribute>
-        <code>IS_CLUSTERED</code>
-        <attribute>N</attribute>
-      </attribute>
-      <attribute>
-        <code>PORT_NUMBER</code>
-        <attribute>${OLTP_PORT}</attribute>
-      </attribute>
-      <attribute>
-        <code>PRESERVE_RESERVED_WORD_CASE</code>
-        <attribute>Y</attribute>
-      </attribute>
-      <attribute>
-        <code>QUOTE_ALL_FIELDS</code>
-        <attribute>N</attribute>
-      </attribute>
-      <attribute>
-        <code>SUPPORTS_BOOLEAN_DATA_TYPE</code>
-        <attribute>Y</attribute>
-      </attribute>
-      <attribute>
-        <code>SUPPORTS_TIMESTAMP_DATA_TYPE</code>
-        <attribute>Y</attribute>
-      </attribute>
-      <attribute>
-        <code>USE_POOLING</code>
-        <attribute>N</attribute>
-      </attribute>
-    </attributes>
-  </connection>
   <slaveservers>
     </slaveservers>
   <job-log-table>
@@ -417,7 +315,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>${Internal.Entry.Current.Directory}/dimensiones/TR_DIM_TIEMPO.ktr</filename>
+      <filename>C:/Users/ILEANA/Documents/UCAB/SaludPublica-BI/etl/dimensiones/TR_DIM_TIEMPO.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -456,7 +354,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>${Internal.Entry.Current.Directory}/hechos/TR_FACT_DIAGNOSTICO.ktr</filename>
+      <filename>C:/Users/ILEANA/Documents/UCAB/SaludPublica-BI/etl/hechos/TR_FACT_DIAGNOSTICO.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -495,7 +393,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>${Internal.Entry.Current.Directory}/dimensiones/TR_DIM_PACIENTE.ktr</filename>
+      <filename>C:/Users/ILEANA/Documents/UCAB/SaludPublica-BI/etl/dimensiones/TR_DIM_PACIENTE.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -534,7 +432,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>${Internal.Entry.Current.Directory}/dimensiones/TR_DIM_MEDICAMENTO.ktr</filename>
+      <filename>C:/Users/ILEANA/Documents/UCAB/SaludPublica-BI/etl/dimensiones/TR_DIM_MEDICAMENTO.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -573,7 +471,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>${Internal.Entry.Current.Directory}/dimensiones/TR_DIM_PROVEEDOR.ktr</filename>
+      <filename>C:/Users/ILEANA/Documents/UCAB/SaludPublica-BI/etl/dimensiones/TR_DIM_PROVEEDOR.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -612,7 +510,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>${Internal.Entry.Current.Directory}/dimensiones/TR_DIM_MEDICO.ktr</filename>
+      <filename>C:/Users/ILEANA/Documents/UCAB/SaludPublica-BI/etl/dimensiones/TR_DIM_MEDICO.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -651,7 +549,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>${Internal.Entry.Current.Directory}/dimensiones/TR_DIM_PERSONAL_SANIT.ktr</filename>
+      <filename>C:/Users/ILEANA/Documents/UCAB/SaludPublica-BI/etl/dimensiones/TR_DIM_PERSONAL_SANIT.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -690,7 +588,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>${Internal.Entry.Current.Directory}/dimensiones/TR_DIM_POLIZA.ktr</filename>
+      <filename>C:/Users/ILEANA/Documents/UCAB/SaludPublica-BI/etl/dimensiones/TR_DIM_POLIZA.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -729,7 +627,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>${Internal.Entry.Current.Directory}/dimensiones/TR_DIM_INTERVENCION.ktr</filename>
+      <filename>C:/Users/ILEANA/Documents/UCAB/SaludPublica-BI/etl/dimensiones/TR_DIM_INTERVENCION.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -768,7 +666,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>${Internal.Entry.Current.Directory}/dimensiones/TR_DIM_TRATAMIENTO.ktr</filename>
+      <filename>C:/Users/ILEANA/Documents/UCAB/SaludPublica-BI/etl/dimensiones/TR_DIM_TRATAMIENTO.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -807,7 +705,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>${Internal.Entry.Current.Directory}/dimensiones/TR_DIM_DIAGNOSTICO.ktr</filename>
+      <filename>C:/Users/ILEANA/Documents/UCAB/SaludPublica-BI/etl/dimensiones/TR_DIM_DIAGNOSTICO.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -846,7 +744,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>${Internal.Entry.Current.Directory}/dimensiones/TR_DIM_RIESGO.ktr</filename>
+      <filename>C:/Users/ILEANA/Documents/UCAB/SaludPublica-BI/etl/dimensiones/TR_DIM_RIESGO.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -885,7 +783,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>${Internal.Entry.Current.Directory}/dimensiones/TR_DIM_ESTADO_FACTURA.ktr</filename>
+      <filename>C:/Users/ILEANA/Documents/UCAB/SaludPublica-BI/etl/dimensiones/TR_DIM_ESTADO_FACTURA.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -924,7 +822,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>${Internal.Entry.Current.Directory}/dimensiones/TR_DIM_TIPO_SERVICIO.ktr</filename>
+      <filename>C:/Users/ILEANA/Documents/UCAB/SaludPublica-BI/etl/dimensiones/TR_DIM_TIPO_SERVICIO.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -963,7 +861,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>${Internal.Entry.Current.Directory}/dimensiones/TR_DIM_HISTORIA_MEDICA.ktr</filename>
+      <filename>C:/Users/ILEANA/Documents/UCAB/SaludPublica-BI/etl/dimensiones/TR_DIM_HISTORIA_MEDICA.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -1002,7 +900,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>${Internal.Entry.Current.Directory}/dimensiones/TR_DIM_EPIDEMIOLOGIA.ktr</filename>
+      <filename>C:/Users/ILEANA/Documents/UCAB/SaludPublica-BI/etl/dimensiones/TR_DIM_EPIDEMIOLOGIA.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -1041,7 +939,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>${Internal.Entry.Current.Directory}/dimensiones/TR_DIM_AREA.ktr</filename>
+      <filename>C:/Users/ILEANA/Documents/UCAB/SaludPublica-BI/etl/dimensiones/TR_DIM_AREA.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -1080,7 +978,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>${Internal.Entry.Current.Directory}/hechos/TR_FACT_FACTURACION.ktr</filename>
+      <filename>C:/Users/ILEANA/Documents/UCAB/SaludPublica-BI/etl/hechos/TR_FACT_FACTURACION.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -1119,7 +1017,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>${Internal.Entry.Current.Directory}/hechos/TR_FACT_TRATAMIENTO.ktr</filename>
+      <filename>C:/Users/ILEANA/Documents/UCAB/SaludPublica-BI/etl/hechos/TR_FACT_TRATAMIENTO.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -1158,7 +1056,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>${Internal.Entry.Current.Directory}/hechos/TR_FACT_INTERVENCION.ktr</filename>
+      <filename>C:/Users/ILEANA/Documents/UCAB/SaludPublica-BI/etl/hechos/TR_FACT_INTERVENCION.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
