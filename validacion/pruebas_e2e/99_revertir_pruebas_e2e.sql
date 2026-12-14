@@ -7,11 +7,12 @@
 --   (identificados por sus IDs reservados altos) y devolver tanto "OLTP" como
 --   dwh exactamente al estado base original.
 --
--- Por que limpia tambien dwh.dim_*?
---   En Pentaho, las tablas de hechos (TR_FACT_*) usan TableOutput con
---   truncate=Y, por lo que se restauran solas al re-ejecutar el ETL; pero las
---   dimensiones (TR_DIM_*) usan InsertUpdate, que no borra filas eliminadas en
---   OLTP. Este bloque asegura una restauracion 100% limpia en ambos esquemas.
+-- Nota sobre el bloque de limpieza en dwh:
+--   Desde la incorporacion de TR_SYNC_DELETES_DIMENSIONES.ktr al final de
+--   etl/JB_MASTER_ETL.kjb, basta re-ejecutar el ETL tras borrar en "OLTP"
+--   para que tanto dwh.fact_* como dwh.dim_* queden sincronizados. Aun asi,
+--   este script conserva la limpieza defensiva en dwh para dejar ambos
+--   esquemas restaurados de inmediato incluso si no se re-ejecuta el ETL.
 --
 -- Despues de ejecutar este script:
 --   1. (Opcional recomendado) Re-ejecutar etl/JB_MASTER_ETL.kjb.

@@ -12,7 +12,8 @@ Todos los scripts usan SQL estándar de PostgreSQL (compatibles con **pgAdmin, D
 | `01_escenario_dimensiones_oltp.sql` | **Escenario 1**: Inserta únicamente nuevas dimensiones en `"OLTP"` (área `OFTALMOLOGIA`, aseguradora `SEGUROS HORIZONTE` + póliza, proveedor `LABORATORIOS BIOTECH` + medicina + tratamiento, diagnóstico `OFTALMOLOGICO`, intervención `OFTALMOLOGIA`, médico, personal sanitario, cama y paciente). |
 | `02_escenario_hechos_oltp.sql` | **Escenario 2**: Inserta 2 ingresos completos (`90001` sobre dimensiones nuevas y `90002` sobre dimensiones existentes) con hospitalizaciones, diagnósticos, prescripciones, intervenciones y 6 facturas para impactar las 4 tablas `fact_*` y los indicadores **I01–I07**. |
 | `03_escenario_actualizacion_oltp.sql` | **Escenario 3**: Ejecuta `UPDATE` sobre los registros de prueba (renombre de aseguradora, cambio de piso, incremento de costo del tratamiento y pago de factura pendiente) para validar SCD Tipo 1 (`InsertUpdate`) y recálculo de métricas. |
-| `99_revertir_pruebas_e2e.sql` | Elimina los registros de prueba en `"OLTP"` y las filas residuales en `dwh` para restaurar la base al estado original. |
+| `04_escenario_eliminacion_dimension_oltp.sql` | **Escenario 4**: Ejecuta `DELETE` únicamente en `"OLTP"` sobre las dimensiones nuevas (y los hechos del ingreso `90001`), demostrando que `TR_SYNC_DELETES_DIMENSIONES.ktr` sincroniza las bajas hacia `dwh.dim_*` sin corromper el histórico ni el ingreso `90002`. |
+| `99_revertir_pruebas_e2e.sql` | Elimina todos los registros de prueba restantes (`90002` y cualquier residuo) en `"OLTP"` y `dwh` para restaurar la base al estado original. |
 
 ## Secuencia de ejecución paso a paso
 
@@ -58,7 +59,17 @@ Todos los scripts usan SQL estándar de PostgreSQL (compatibles con **pgAdmin, D
    - **I01**: Morosidad de `SEGUROS HORIZONTE CA` baja de **`81,48%`** a **`44,44%`** (`150.000` pagado / `120.000` pendiente).
    - **I04**: DSO de `SEGUROS HORIZONTE CA` baja de **`60,00 días`** a **`35,00 días`** (promedio de `60` y `10` días).
 
-### Paso 4 — Reversión al Estado Base
-1. Ejecuta `99_revertir_pruebas_e2e.sql` en `sanasalud_bi`.
-2. *(Opcional recomendado)* Re-ejecuta `etl/JB_MASTER_ETL.kjb` y actualiza Power BI.
+### Paso 4 — Validar Eliminación (`DELETE` en dimensión: `OLTP → ETL → DWH → Power BI`)
+1. Ejecuta `04_escenario_eliminacion_dimension_oltp.sql` en `sanasalud_bi` (solo borra en `"OLTP"`, sin tocar `dwh`).
+2. Ejecuta `etl/JB_MASTER_ETL.kjb` en Pentaho Kettle.
+   - Al final del job, `TR_SYNC_DELETES_DIMENSIONES.ktr` elimina de `dwh.dim_*` únicamente las filas ausentes en `"OLTP"` que ya no están referenciadas por ninguna tabla `dwh.fact_*`, protegiendo así el histórico y las llaves foráneas.
+3. Ejecuta `00_verificar_dwh_indicadores.sql` y pulsa **Actualizar (Refresh)** en Power BI.
+4. Verifica:
+   - Las 10 dimensiones de prueba desaparecen de `dwh.dim_*` (vuelven a sus conteos base: `10` áreas, `42` pólizas, `6` proveedores, `16` medicamentos, `12` tratamientos, `22` diagnósticos, `15` intervenciones, `12` médicos, `12` personal sanitario, `40` pacientes).
+   - Las 4 tablas de hechos pasan de `(306, 122, 62, 189)` a **`(303, 121, 61, 188)`** (salen los registros del ingreso `90001`, pero se preservan los `300` base + el ingreso `90002`).
+   - En Power BI desaparecen limpiamente **`SEGUROS HORIZONTE CA`** (**I01/I04**), **`OFTALMOLOGIA`** (**I03/I06**), **`LABORATORIOS BIOTECH`** (**I05**) y **`OFTALMOLOGICO`** (**I07**), mientras el resto del histórico permanece intacto y sin duplicados.
+
+### Paso 5 — Reversión al Estado Base
+1. Ejecuta `99_revertir_pruebas_e2e.sql` en `sanasalud_bi` (elimina el ingreso restante `90002` y cualquier registro de prueba).
+2. Re-ejecuta `etl/JB_MASTER_ETL.kjb` y actualiza Power BI.
 3. Ejecuta `validacion/validar_minimos.sql` para comprobar que la base volvió exactamente al estado base validado.

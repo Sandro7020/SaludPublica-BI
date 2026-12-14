@@ -3,9 +3,9 @@
 -- Esquema consultado: dwh (solo lectura)
 --
 -- Proposito:
---   Ejecutar ANTES y DESPUES de cada escenario (01, 02, 03, 99) + corrida de
---   etl/JB_MASTER_ETL.kjb para evidenciar los cambios exactos en dimensiones,
---   tablas de hechos e indicadores de Power BI.
+--   Ejecutar ANTES y DESPUES de cada escenario (01, 02, 03, 04, 99) + corrida
+--   de etl/JB_MASTER_ETL.kjb para evidenciar los cambios exactos en
+--   dimensiones, tablas de hechos e indicadores de Power BI.
 --
 -- Compatible con pgAdmin, DBeaver, DataGrip y psql.
 -- Nota: En pgAdmin, si deseas ver una seccion especifica, selecciona el bloque
@@ -15,45 +15,45 @@
 -- ============================================================================
 -- 1. RESUMEN EJECUTIVO UNIFICADO (conteos DWH + presencia de registros E2E)
 -- ============================================================================
-SELECT 'DIM: dim_area'                AS objeto, COUNT(*)::TEXT AS valor_actual, 'Base: 10 | Con E2E: 11'  AS referencia FROM dwh.dim_area
+SELECT 'DIM: dim_area'                AS objeto, COUNT(*)::TEXT AS valor_actual, 'Base/Esc.04: 10 | Esc.01-03: 11' AS referencia FROM dwh.dim_area
 UNION ALL
-SELECT 'DIM: dim_poliza',                        COUNT(*)::TEXT,                 'Base: 42 | Con E2E: 43'                FROM dwh.dim_poliza
+SELECT 'DIM: dim_poliza',                        COUNT(*)::TEXT,                 'Base/Esc.04: 42 | Esc.01-03: 43'               FROM dwh.dim_poliza
 UNION ALL
-SELECT 'DIM: dim_proveedor',                     COUNT(*)::TEXT,                 'Base: 6  | Con E2E: 7'                 FROM dwh.dim_proveedor
+SELECT 'DIM: dim_proveedor',                     COUNT(*)::TEXT,                 'Base/Esc.04: 6  | Esc.01-03: 7'                FROM dwh.dim_proveedor
 UNION ALL
-SELECT 'DIM: dim_medicamento',                   COUNT(*)::TEXT,                 'Base: 16 | Con E2E: 17'                FROM dwh.dim_medicamento
+SELECT 'DIM: dim_medicamento',                   COUNT(*)::TEXT,                 'Base/Esc.04: 16 | Esc.01-03: 17'               FROM dwh.dim_medicamento
 UNION ALL
-SELECT 'DIM: dim_tratamiento',                   COUNT(*)::TEXT,                 'Base: 12 | Con E2E: 13'                FROM dwh.dim_tratamiento
+SELECT 'DIM: dim_tratamiento',                   COUNT(*)::TEXT,                 'Base/Esc.04: 12 | Esc.01-03: 13'               FROM dwh.dim_tratamiento
 UNION ALL
-SELECT 'DIM: dim_diagnostico',                   COUNT(*)::TEXT,                 'Base: 22 | Con E2E: 23'                FROM dwh.dim_diagnostico
+SELECT 'DIM: dim_diagnostico',                   COUNT(*)::TEXT,                 'Base/Esc.04: 22 | Esc.01-03: 23'               FROM dwh.dim_diagnostico
 UNION ALL
-SELECT 'DIM: dim_intervencion',                  COUNT(*)::TEXT,                 'Base: 15 | Con E2E: 16'                FROM dwh.dim_intervencion
+SELECT 'DIM: dim_intervencion',                  COUNT(*)::TEXT,                 'Base/Esc.04: 15 | Esc.01-03: 16'               FROM dwh.dim_intervencion
 UNION ALL
-SELECT 'DIM: dim_medico',                        COUNT(*)::TEXT,                 'Base: 12 | Con E2E: 13'                FROM dwh.dim_medico
+SELECT 'DIM: dim_medico',                        COUNT(*)::TEXT,                 'Base/Esc.04: 12 | Esc.01-03: 13'               FROM dwh.dim_medico
 UNION ALL
-SELECT 'DIM: dim_personal_sanit',                COUNT(*)::TEXT,                 'Base: 12 | Con E2E: 13'                FROM dwh.dim_personal_sanit
+SELECT 'DIM: dim_personal_sanit',                COUNT(*)::TEXT,                 'Base/Esc.04: 12 | Esc.01-03: 13'               FROM dwh.dim_personal_sanit
 UNION ALL
-SELECT 'DIM: dim_paciente',                      COUNT(*)::TEXT,                 'Base: 40 | Con E2E: 41'                FROM dwh.dim_paciente
+SELECT 'DIM: dim_paciente',                      COUNT(*)::TEXT,                 'Base/Esc.04: 40 | Esc.01-03: 41'               FROM dwh.dim_paciente
 UNION ALL
-SELECT 'FACT: fact_facturacion',                 COUNT(*)::TEXT,                 'Base: 300 | Esc.01: 300 | Esc.02/03: 306' FROM dwh.fact_facturacion
+SELECT 'FACT: fact_facturacion',                 COUNT(*)::TEXT,                 'Base/01: 300 | 02/03: 306 | Esc.04: 303'       FROM dwh.fact_facturacion
 UNION ALL
-SELECT 'FACT: fact_diagnostico',                 COUNT(*)::TEXT,                 'Base: 120 | Esc.01: 120 | Esc.02/03: 122' FROM dwh.fact_diagnostico
+SELECT 'FACT: fact_diagnostico',                 COUNT(*)::TEXT,                 'Base/01: 120 | 02/03: 122 | Esc.04: 121'       FROM dwh.fact_diagnostico
 UNION ALL
-SELECT 'FACT: fact_intervencion',                COUNT(*)::TEXT,                 'Base: 60  | Esc.01: 60  | Esc.02/03: 62'  FROM dwh.fact_intervencion
+SELECT 'FACT: fact_intervencion',                COUNT(*)::TEXT,                 'Base/01: 60  | 02/03: 62  | Esc.04: 61'        FROM dwh.fact_intervencion
 UNION ALL
-SELECT 'FACT: fact_tratamiento',                 COUNT(*)::TEXT,                 'Base: 186 | Esc.01: 186 | Esc.02/03: 189' FROM dwh.fact_tratamiento
+SELECT 'FACT: fact_tratamiento',                 COUNT(*)::TEXT,                 'Base/01: 186 | 02/03: 189 | Esc.04: 188'       FROM dwh.fact_tratamiento
 UNION ALL
 SELECT 'E2E: dim_area (id=91)',
        COALESCE((SELECT descripcion_especialidad || ' (Piso ' || piso || ')' FROM dwh.dim_area WHERE id_area = 91), 'NO EXISTE'),
-       'Esc.01/02: Piso 11 | Esc.03: Piso 12'
+       'Esc.01/02: Piso 11 | Esc.03: Piso 12 | Esc.04: NO EXISTE'
 UNION ALL
 SELECT 'E2E: dim_poliza (id=901)',
        COALESCE((SELECT empresa || ' (' || tipo_poliza || ')' FROM dwh.dim_poliza WHERE id_poliza = 901), 'NO EXISTE'),
-       'Esc.01/02: SEGUROS HORIZONTE | Esc.03: SEGUROS HORIZONTE CA'
+       'Esc.01/02: SEGUROS HORIZONTE | Esc.03: ...CA | Esc.04: NO EXISTE'
 UNION ALL
 SELECT 'E2E: dim_tratamiento (id=91)',
        COALESCE((SELECT descripcion_tratamiento || ' (' || costo || ' Bs)' FROM dwh.dim_tratamiento WHERE id_tratamiento = 91), 'NO EXISTE'),
-       'Esc.01/02: 120000 Bs | Esc.03: 180000 Bs';
+       'Esc.01/02: 120000 Bs | Esc.03: 180000 Bs | Esc.04: NO EXISTE';
 
 -- ============================================================================
 -- 2. INSPECCION DE DIMENSIONES DE PRUEBA (Escenario 01 y Escenario 03)
